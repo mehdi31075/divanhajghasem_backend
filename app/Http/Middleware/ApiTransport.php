@@ -21,7 +21,9 @@ class ApiTransport
             throw new ApiError(413, 'request_too_large', 'حجم درخواست بیش از حد مجاز است.');
         }
         $response = $next($request);
-        $response->headers->set('Cache-Control', 'no-store');
+        if ($request->query('action') !== 'category_image') {
+            $response->headers->set('Cache-Control', 'no-store');
+        }
         $response->headers->set('X-Content-Type-Options', 'nosniff');
 
         return $response;

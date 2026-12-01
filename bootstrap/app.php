@@ -4,6 +4,7 @@ use App\Exceptions\ApiError;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\HandleCors;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Http\Request;
@@ -15,7 +16,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // The API receives raw passwords and HTML; global trimming would change them.
-        $middleware->remove([TrimStrings::class,
+        // API routes use ApiTransport for a single, explicit CORS header.
+        $middleware->remove([HandleCors::class, TrimStrings::class,
             ConvertEmptyStringsToNull::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

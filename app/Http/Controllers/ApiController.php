@@ -20,6 +20,28 @@ class ApiController extends Controller
             throw new ApiError(413, 'payload_too_large', "حجم فایل ارسالی بیشتر از محدودیت سرور (post_max_size: {$postMax}) است. لطفاً محدودیت post_max_size و upload_max_filesize در php.ini یا تنظیمات هاست را افزایش دهید یا فایل را مستقیماً در مسیر storage/app/apk قرار دهید.");
         }
 
+        if ($action === 'category_image' && $request->isMethod('GET')) {
+            $filename = $request->query('file');
+            if (! is_string($filename) || ! preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]{0,200}\.(?:png|jpe?g|gif|webp)\z/i', $filename)) {
+                throw new ApiError(404, 'image_not_found', 'تصویر دسته پیدا نشد.');
+            }
+
+            $directory = realpath(public_path('upload/category'));
+            $path = $directory ? realpath($directory . DIRECTORY_SEPARATOR . $filename) : false;
+            if (! $directory || ! $path || ! str_starts_with($path, $directory . DIRECTORY_SEPARATOR) || ! is_file($path)) {
+                throw new ApiError(404, 'image_not_found', 'تصویر دسته پیدا نشد.');
+            }
+            $mime = mime_content_type($path);
+            if (! in_array($mime, ['image/png', 'image/jpeg', 'image/gif', 'image/webp'], true)) {
+                throw new ApiError(404, 'image_not_found', 'تصویر دسته پیدا نشد.');
+            }
+
+            return response()->file($path, [
+                'Content-Type' => $mime,
+                'Cache-Control' => 'public, max-age=604800',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        }
         if ($action === 'app_download' && $request->isMethod('GET')) {
             $id = $request->query('id');
             $version = $request->query('v');

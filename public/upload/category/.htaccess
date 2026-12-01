@@ -1,6 +1,8 @@
 Options -Indexes
 <IfModule mod_headers.c>
-    Header set Access-Control-Allow-Origin "*"
+    Header onsuccess unset Access-Control-Allow-Origin
+    Header always unset Access-Control-Allow-Origin
+    Header always set Access-Control-Allow-Origin "https://app.divanansar.ir"
 </IfModule>
 <FilesMatch "(?i)\.(php[0-9]?|phtml|phar|cgi|pl|sh)$">
     <IfModule mod_authz_core.c>

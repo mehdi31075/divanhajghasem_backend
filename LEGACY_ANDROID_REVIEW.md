@@ -4,7 +4,7 @@
 
 **نتیجهٔ نهایی از کاربر:** پس از خاموش‌کردن ریدایرکت HTTPS توسط خود کاربر، آدرس‌های دقیق APK روی HTTP با پاسخ ۲۰۰ و بدون Location بررسی شدند (۳۲ دسته، ۱۲ نوشتهٔ دستهٔ ۶۱، جزئیات نوشتهٔ ۸۵ و تصویر دسته). کاربر ابتدا ادامهٔ کرش روی Android 16 را گزارش کرد و سپس اعلام کرد «درست شد». موفقیت اپ روی دستگاه، تأیید کاربر است؛ APK در شبیه‌ساز ما اجرا نشد. شبیه‌ساز موقت Android 13 فقط راه‌اندازی و پس از این تأیید بسته شد. بخش‌های بعدی، مراحل پیش از حل مشکل را شرح می‌دهند.
 
-فایل ارسالی `DivanHajGhasem.apk` نسخهٔ 1.5 (versionCode 3)، با شناسهٔ `divan.ghasem.haj.hajghasemdivan`، minSdk 16 و targetSdk 25 بررسی شد. APK نصب، اجرا، بازسازی یا امضای مجدد نشد؛ بررسی از روی manifest و disassembly فایل classes.dex با ابزارهای Android SDK بود.
+فایل ارسالی `divanAnsar.apk` نسخهٔ 1.5 (versionCode 3)، با شناسهٔ `divan.ghasem.haj.hajghasemdivan`، minSdk 16 و targetSdk 25 بررسی شد. APK نصب، اجرا، بازسازی یا امضای مجدد نشد؛ بررسی از روی manifest و disassembly فایل classes.dex با ابزارهای Android SDK بود.
 
 SHA-256 فایل: `7bd58c9df3b176be08568ca58b41b77bcf91660e146eb97a3845cb07f62b0b7b`.
 
@@ -15,11 +15,11 @@ SHA-256 فایل: `7bd58c9df3b176be08568ca58b41b77bcf91660e146eb97a3845cb07f62b0
 <div dir="ltr" align="left">
 
 ```text
-http://divanhajghasem.ir//api.php
-http://divanhajghasem.ir//api.php?cat_id=
-http://divanhajghasem.ir//api.php?nid=
-http://divanhajghasem.ir//upload/category/
-http://divanhajghasem.ir//upload/thumbs/
+http://divanAnsar.ir//api.php
+http://divanAnsar.ir//api.php?cat_id=
+http://divanAnsar.ir//api.php?nid=
+http://divanAnsar.ir//upload/category/
+http://divanAnsar.ir//upload/thumbs/
 ```
 
 </div>
@@ -38,7 +38,7 @@ http://divanhajghasem.ir//upload/thumbs/
 
 ## نصب و اعتبارسنجی
 
-فقط فایل خصوصی `/home/divanhaj/domains/divanhajghasem.ir/divan/routes/divan.php` روی هاست به‌روزرسانی شد. پشتیبان نسخهٔ قبلی در `/private/tmp/divan-apk-review/routes-before-fix.php` ذخیره شد. دیتابیس و مطالب تغییر نکردند.
+فقط فایل خصوصی `/home/divanhaj/domains/divanAnsar.ir/divan/routes/divan.php` روی هاست به‌روزرسانی شد. پشتیبان نسخهٔ قبلی در `/private/tmp/divan-apk-review/routes-before-fix.php` ذخیره شد. دیتابیس و مطالب تغییر نکردند.
 
 بررسی HTTPS با اعتبارسنجی استاندارد گواهی موفق بود (در بررسی‌های قبلی گواهی منقضی بود): `//api.php` پاسخ ۲۰۰ با ۳۲ دسته، `//api.php?cat_id=61` پاسخ ۲۰۰ با ۱۲ نوشته، و `//api.php?nid=85` پاسخ ۲۰۰ با یک نوشته دادند؛ هدر Location نداشتند.
 

@@ -24,7 +24,7 @@ CKEditor 5 با ابزارهای پنل CKEditor قبلی روی سایت اصل
 2. از **کل دیتابیس، فایل‌های کد و تمام `upload/` زنده** backup قابل بازیابی بگیرید. تصاویر همراه مخزن فقط snapshot فایل پیوست‌اند؛ ممکن است سرور تصاویر جدیدتری داشته باشد.
 3. پروژه را ابتدا در یک مسیر خصوصی تازه خارج از document root آپلود/clone کنید. `.env` و `vendor` و `storage` نباید از وب قابل خواندن باشند. `.git` هم خصوصی بماند.
 4. فایل‌های واقعی زندهٔ `upload/` را به `public/upload/` کپی کنید و مسیر `/upload/category/...` را بدون تغییر حفظ کنید. تصویر موجود روی سرور را با snapshot قدیمی مخزن بازنویسی نکنید.
-5. از `.env.example` یک `.env` خصوصی بسازید. مشخصات اتصال دیتابیس فعلی را از تنظیمات قبلی هاست وارد کنید. `APP_URL=https://divanhajghasem.ir`، `APP_ENV=production`، `APP_DEBUG=false`، `DIVAN_REQUIRE_HTTPS=true` و `DB_CONNECTION=mysql`، `DB_HOST=localhost`، `DB_DATABASE=divanhaj_db`، `DB_USERNAME=divanhaj_db`، `DB_CHARSET=utf8mb3` و `DB_COLLATION=utf8mb3_general_ci` باشد. رمزها به Git اضافه نشوند.
+5. از `.env.example` یک `.env` خصوصی بسازید. مشخصات اتصال دیتابیس فعلی را از تنظیمات قبلی هاست وارد کنید. `APP_URL=https://divanAnsar.ir`، `APP_ENV=production`، `APP_DEBUG=false`، `DIVAN_REQUIRE_HTTPS=true` و `DB_CONNECTION=mysql`، `DB_HOST=localhost`، `DB_DATABASE=divanhaj_db`، `DB_USERNAME=divanhaj_db`، `DB_CHARSET=utf8mb3` و `DB_COLLATION=utf8mb3_general_ci` باشد. رمزها به Git اضافه نشوند.
 
 <div dir="ltr" align="left">
 
@@ -51,7 +51,7 @@ php artisan optimize
 <div dir="ltr" align="left">
 
 ```text
-/home/divanhaj/domains/divanhajghasem.ir/
+/home/divanhaj/domains/divanAnsar.ir/
 ├── divan/         # app, bootstrap, config, vendor, storage, .env, artisan, ...
 └── public_html/   # index.php, .htaccess, assets, upload, ...
 ```
@@ -94,7 +94,7 @@ location ~ /\. { deny all; }
 
 در DirectAdmin گزینهٔ **Force SSL with https redirect** خاموش بماند؛ فعال‌کردن ریدایرکت سراسری، خواندن HTTP اپ قدیمی را هم به HTTPS منتقل می‌کند. برای `/api.php` و `/upload/category/` ریدایرکت HTTPS در Apache/Nginx یا پراکسی اضافه نکنید. `APP_URL=https://...` و `DIVAN_REQUIRE_HTTPS=true` خودشان درخواست عمومی را ریدایرکت نمی‌کنند؛ شرط HTTPS همچنان برای ورود و مدیریت حفظ می‌شود.
 
-بررسی زندهٔ ۲۰۲۶/۱۰/۰۷ با User-Agent اندروید و بدون دنبال‌کردن ریدایرکت: گزینهٔ Force SSL خاموش بود؛ `http://divanhajghasem.ir/api.php`، جزئیات `?nid=85`، `http://www.divanhajghasem.ir/api.php` و تصویر `/upload/category/9370-2024-03-11.png` همگی مستقیم ۲۰۰ و بدون هدر Location پاسخ دادند. درخواست مدیریت HTTP (`mobile-api.php?action=me`) پاسخ JSON با کد ۴۲۶ داد، نه ریدایرکت. بنابراین در این درخواست‌ها ریدایرکت سرور مشاهده نشد؛ خطای گزارش‌شدهٔ اپ قدیمی هنوز بدون متن خطا یا درخواست واقعی آن قابل بازتولید نیست. در این بررسی تنظیم هاست تغییر داده نشد.
+بررسی زندهٔ ۲۰۲۶/۱۰/۰۷ با User-Agent اندروید و بدون دنبال‌کردن ریدایرکت: گزینهٔ Force SSL خاموش بود؛ `http://divanAnsar.ir/api.php`، جزئیات `?nid=85`، `http://www.divanAnsar.ir/api.php` و تصویر `/upload/category/9370-2024-03-11.png` همگی مستقیم ۲۰۰ و بدون هدر Location پاسخ دادند. درخواست مدیریت HTTP (`mobile-api.php?action=me`) پاسخ JSON با کد ۴۲۶ داد، نه ریدایرکت. بنابراین در این درخواست‌ها ریدایرکت سرور مشاهده نشد؛ خطای گزارش‌شدهٔ اپ قدیمی هنوز بدون متن خطا یا درخواست واقعی آن قابل بازتولید نیست. در این بررسی تنظیم هاست تغییر داده نشد.
 
 کاربر کرش اپ قدیمی هنگام دریافت دسته‌ها را گزارش کرد. بررسی با `Apache-HttpClient/UNAVAILABLE (java 1.4)` و `Dalvik/1.6.0` روی Android 4.4.2 نیز ۲۰۰، بدون ریدایرکت، بدون فشرده‌سازی و با ۳۲ رکورد دارای فیلدهای رشته‌ای بود. پاسخ دسته‌ها با ۳۲ رکورد dump ارسالی، ترتیب `cid DESC` و JSON فشردهٔ API اصلی بایت‌به‌بایت برابر بود (۸۶۷۴ بایت). APK یا سورس/گزارش کرش اپ قدیمی هنوز در دسترس نیست؛ علت کرش تأیید یا رفع نشده است.
 
@@ -109,7 +109,7 @@ location ~ /\. { deny all; }
 - پاسخ GET عمومی باید CORS `*` داشته باشد؛ Bearer در login/me/create/update/delete کار کند و هیچ Cookie مجوز مدیریت ندهد.
 - بعد از تغییر config دوباره `php artisan optimize` اجرا شود.
 
-Flutter برای مدیریت به طور پیش‌فرض `https://divanhajghasem.ir/mobile-api.php` را مصرف می‌کند؛ خواندن فعلی از مسیر api.php ادامه دارد. برای وب معمولی پس از نصب می‌توان `DIVAN_API_URL=https://divanhajghasem.ir/api.php` را استفاده کرد، چون api.php جدید نیز CORS استاندارد دارد. `DIVAN_TOKEN_API_URL` برای آدرس صریح محیط توسعه اختیاری است.
+Flutter برای مدیریت به طور پیش‌فرض `https://divanAnsar.ir/mobile-api.php` را مصرف می‌کند؛ خواندن فعلی از مسیر api.php ادامه دارد. برای وب معمولی پس از نصب می‌توان `DIVAN_API_URL=https://divanAnsar.ir/api.php` را استفاده کرد، چون api.php جدید نیز CORS استاندارد دارد. `DIVAN_TOKEN_API_URL` برای آدرس صریح محیط توسعه اختیاری است.
 
 ## بازگشت
 
