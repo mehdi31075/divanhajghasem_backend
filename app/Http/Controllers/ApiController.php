@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\ApiError;
 use App\Services\DivanApi;
+use App\Services\AdminTools;
 use Illuminate\Http\Request;
 
 class ApiController extends Controller
@@ -58,10 +59,19 @@ class ApiController extends Controller
             ]);
         }
 
-        $private = ['me', 'logout', 'stats', 'posts', 'pages', 'page_update', 'account', 'account_update', 'create', 'update', 'delete', 'category_create', 'category_update', 'category_delete', 'category_reorder', 'media_list', 'media_upload', 'media_update', 'media_delete', 'support_list', 'support_reply', 'support_reply_update', 'support_reply_delete', 'users', 'user_set_admin', 'app_info', 'app_releases', 'app_upload', 'app_set_latest', 'app_delete', 'app_scan', 'announcements', 'announcement_create', 'announcement_update', 'announcement_delete'];
-        $requiredMethod = in_array($action, ['me', 'stats', 'posts', 'pages', 'account', 'media_list', 'support_list', 'users', 'app_info', 'app_releases', 'announcements'], true) ? 'GET' : 'POST';
+        $adminTools = ['vault_list', 'vault_reveal', 'vault_save', 'vault_delete', 'renewal_list', 'renewal_save', 'renewal_delete'];
+        $private = array_merge(['me', 'logout', 'stats', 'posts', 'pages', 'page_update', 'account', 'account_update', 'create', 'update', 'delete', 'category_create', 'category_update', 'category_delete', 'category_reorder', 'media_list', 'media_upload', 'media_update', 'media_delete', 'support_list', 'support_reply', 'support_reply_update', 'support_reply_delete', 'users', 'user_set_admin', 'app_info', 'app_releases', 'app_upload', 'app_set_latest', 'app_delete', 'app_scan', 'announcements', 'announcement_create', 'announcement_update', 'announcement_delete'], $adminTools);
+        $requiredMethod = in_array($action, ['me', 'stats', 'posts', 'pages', 'account', 'media_list', 'support_list', 'users', 'app_info', 'app_releases', 'announcements', 'vault_list', 'renewal_list'], true) ? 'GET' : 'POST';
         if (in_array($action, $private, true) && $request->method() === $requiredMethod && ! $request->user('divan')) {
             throw new ApiError(401, 'unauthorized', 'ورود منقضی شده است؛ دوباره وارد شوید.');
+        }
+
+        if (in_array($action, $adminTools, true)) {
+            if ($request->method() !== $requiredMethod) {
+                throw new ApiError(405, 'method_not_allowed', 'روش درخواست معتبر نیست.');
+            }
+
+            return response()->json(app(AdminTools::class)->handle($action, $request->all(), $request->user('divan')));
         }
 
         return response()->json($api->handle(

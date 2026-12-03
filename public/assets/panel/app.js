@@ -1,4 +1,5 @@
 import {TokenApi, ApiError, escapeHtml as e, imageUrl, matchingWrite} from './client.js';
+import {vaultPage, renewalsPage} from './admin-tools.js';
 let storage;
 try { storage = window.sessionStorage; } catch { storage = null; }
 const api = new TokenApi(new URL(document.querySelector('meta[name=divan-api]')?.content || '/mobile-api.php', document.baseURI), {storage});
@@ -1516,6 +1517,10 @@ async function render(route) {
         });
       }
     };
+  } else if (view === 'vault') {
+    ({html, after} = await vaultPage(api, render, notice));
+  } else if (view === 'renewals') {
+    ({html, after} = await renewalsPage(api, render, notice));
   } else if (view === 'account') {
     const data = (await api.call('account')).account;
     html = `<h1>حساب مدیر</h1><form id="account-form" class="card form-card"><p>نام کاربری: ${e(data.Username)}</p><label>ایمیل<input name="email" type="email" maxlength="100" required dir="ltr" value="${e(data.Email)}"></label><details><summary>تغییر رمز ورود</summary><label>رمز فعلی<input name="old_password" type="password" autocomplete="current-password"></label><label>رمز جدید<input name="new_password" type="password" autocomplete="new-password"></label><label>تکرار رمز جدید<input name="confirm_password" type="password" autocomplete="new-password"></label><p class="help">بعد از تغییر رمز، در پنل و اپ دوباره وارد شوید.</p></details><p class="form-message" role="alert"></p><button class="primary" type="submit">ذخیره مشخصات</button></form>`;

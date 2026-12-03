@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('divan:check', function () {
     $expected = [
@@ -17,6 +18,8 @@ Artisan::command('divan:check', function () {
         'divan_support_messages' => ['user_id', 'message', 'reply', 'created_at', 'replied_at'],
         'divan_post_views' => ['post_id', 'views'],
         'divan_support_replies' => ['id', 'ticket_id', 'sender', 'message', 'created_at'],
+        'divan_admin_secrets' => ['id', 'owner_username', 'title', 'encrypted_password'],
+        'divan_admin_renewals' => ['id', 'owner_username', 'title', 'expires_on', 'notify_days', 'admin_mobile', 'last_notified_for'],
     ];
     foreach ($expected as $table => $columns) {
         if (! Schema::hasTable($table) || ! Schema::hasColumns($table, $columns)) {
@@ -61,3 +64,12 @@ Artisan::command('divan:create-admin {username} {email}', function () {
 
     return 0;
 })->purpose('Create an administrator on a fresh database; never seed a default password');
+
+Artisan::command('divan:send-renewal-reminders', function () {
+    $result = app(\App\Services\RenewalReminderSender::class)->sendDue();
+    $this->info("Sent: {$result['sent']}; failed: {$result['failed']}");
+
+    return $result['failed'] ? 1 : 0;
+})->purpose('Send due domain, hosting, and service renewal reminders to administrators');
+
+Schedule::command('divan:send-renewal-reminders')->dailyAt('09:00')->timezone('Asia/Tehran')->withoutOverlapping();

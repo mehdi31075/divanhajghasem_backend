@@ -11,7 +11,7 @@
   <script src="{{ asset('assets/purify/purify.min.js') }}" defer></script>
   <script src="{{ asset('assets/ckeditor/ckeditor5.umd.js') }}" defer></script>
   <script src="{{ asset('assets/ckeditor/fa.umd.js') }}" defer></script>
-  <script type="module" src="{{ asset('assets/panel/app.js') }}?v=20261121-fonts-v3"></script>
+  <script type="module" src="{{ asset('assets/panel/app.js') }}?v=20261203-admin-tools"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -56,6 +56,8 @@
         <a href="#support"><svg><use href="#i-support"/></svg><span>پشتیبانی</span></a>
         <a href="#users"><svg><use href="#i-users"/></svg><span>کاربران اپ</span></a>
         <a href="#app"><svg><use href="#i-download"/></svg><span>نسخه‌های اپلیکیشن</span></a>
+        <a href="#vault"><svg><use href="#i-user"/></svg><span>مدیریت رمزها</span></a>
+        <a href="#renewals"><svg><use href="#i-bell"/></svg><span>یادآوری تمدید</span></a>
         <a href="#account"><svg><use href="#i-user"/></svg><span>حساب مدیر</span></a>
       </nav>
       <div class="sidebar-foot"><span class="avatar"><svg><use href="#i-user"/></svg></span><div><strong id="identity"></strong><small>مدیر دیوان</small></div><button id="logout" type="button" aria-label="خروج از حساب" title="خروج"><svg><use href="#i-logout"/></svg></button></div>
