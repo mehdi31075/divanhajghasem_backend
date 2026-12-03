@@ -424,6 +424,18 @@ class DivanRepository
         return (int) $rows[0]['total'];
     }
 
+    public function lastSupportOtpCreatedAtForMobile($mobile)
+    {
+        $rows = $this->query('SELECT MAX(created_at) AS created_at FROM divan_support_otps WHERE mobile = ?', [$mobile]);
+
+        return isset($rows[0]['created_at']) ? (int) $rows[0]['created_at'] : null;
+    }
+
+    public function expireSupportOtpsForMobile($mobile, $now)
+    {
+        $this->query('UPDATE divan_support_otps SET consumed_at = ? WHERE mobile = ? AND consumed_at IS NULL', [$now, $mobile]);
+    }
+
     public function createSupportOtp($challengeId, $userId, $mobile, $codeHash, $ipHash, $now, $expires)
     {
         $this->query('INSERT INTO divan_support_otps (challenge_id, user_id, mobile, code_hash, source_ip_hash, attempts, created_at, expires_at, consumed_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?, NULL)', [$challengeId, $userId, $mobile, $codeHash, $ipHash, $now, $expires]);

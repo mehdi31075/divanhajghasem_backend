@@ -186,6 +186,10 @@ class DivanApi
                 throw new ApiError(422, 'invalid_support_name', 'نام را کامل و حداکثر در ۱۲۰ نویسه وارد کنید.');
             }
             $mobile = $this->supportMobile($input['mobile'] ?? null);
+            $lastRequestedAt = $this->store->lastSupportOtpCreatedAtForMobile($mobile);
+            if ($lastRequestedAt !== null && $now - $lastRequestedAt < 60) {
+                throw new ApiError(429, 'support_otp_cooldown', 'برای درخواست دوباره کد کمی صبر کنید.');
+            }
             $ipHash = hash('sha256', (string) $ip);
             $this->store->deleteOldSupportOtps($now - 3600);
             if ($this->store->supportOtpCountFromIp($ipHash, $now - 3600) >= 10) {
@@ -200,9 +204,11 @@ class DivanApi
             }
             $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
             $challenge = $this->randomToken();
+            app(Sms3300OtpSender::class)->send($mobile, $code);
+            $this->store->expireSupportOtpsForMobile($mobile, $now);
             $this->store->createSupportOtp($challenge, $user['id'] ?? null, $mobile, hash('sha256', $code), $ipHash, $now, $now + 300);
 
-            return ['ok' => true, 'challenge_id' => $challenge, 'test_otp' => $code, 'mode' => $existing ? 'login' : 'register', 'expires_in' => 300];
+            return ['ok' => true, 'challenge_id' => $challenge, 'mode' => $existing ? 'login' : 'register', 'expires_in' => 300, 'resend_after' => 60];
         }
         if ($action === 'support_verify' || $action === 'user_verify') {
             $challenge = $input['challenge_id'] ?? null;

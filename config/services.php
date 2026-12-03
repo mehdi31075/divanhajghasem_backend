@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'sms3300' => [
+        'username' => env('SMS3300_USERNAME'),
+        'password' => env('SMS3300_WEBSERVICE_PASSWORD'),
+        'line' => env('SMS3300_LINE', '9830006811'),
+    ],
+
 ];
