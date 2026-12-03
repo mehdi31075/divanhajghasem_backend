@@ -2,6 +2,13 @@ import {escapeHtml as e} from './client.js';
 
 const $ = selector => document.querySelector(selector);
 const dateLabel = value => value ? new Intl.DateTimeFormat('fa-IR', {dateStyle: 'medium'}).format(new Date(`${value}T12:00:00`)) : '';
+export function jalaliDateString(gregorian) {
+  const date = new Date(`${gregorian}T12:00:00Z`);
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn', {
+    year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Tehran',
+  }).formatToParts(date).map(part => [part.type, part.value]));
+  return `${parts.year}/${parts.month}/${parts.day}`;
+}
 
 export async function vaultPage(api, refresh, notice) {
   const items = (await api.call('vault_list')).items;
@@ -65,11 +72,12 @@ export async function vaultPage(api, refresh, notice) {
 export async function renewalsPage(api, refresh, notice) {
   const items = (await api.call('renewal_list')).items;
   const due = items.filter(item => item.days_remaining <= item.notify_days);
-  const html = `<h1>یادآوری تمدید سرویس‌ها</h1><p class="help">تاریخ‌ها را به میلادی ثبت کنید. پیامک یک بار برای هر تاریخ انقضا، از روزهای تعیین‌شده پیش از انقضا ارسال می‌شود.</p>
+  const html = `<h1>یادآوری تمدید سرویس‌ها</h1><p class="help">تاریخ انقضا را از تقویم شمسی انتخاب کنید. پیامک یک بار برای هر تاریخ انقضا، از روزهای تعیین‌شده پیش از انقضا ارسال می‌شود.</p>
     ${due.length ? `<section class="card"><h2>نیازمند توجه: ${due.length} مورد</h2><ul>${due.map(item => `<li>${e(item.title)} — ${item.days_remaining < 0 ? 'منقضی شده' : `${Math.ceil(item.days_remaining)} روز مانده`} (${e(dateLabel(item.expires_on))})</li>`).join('')}</ul></section>` : ''}
     <form id="renewal-form" class="card form-card" autocomplete="off"><input type="hidden" name="id">
       <label>نام دامنه، هاست یا سرویس<input name="title" maxlength="120" required></label>
-      <label>تاریخ انقضا (میلادی)<input name="expires_on" type="date" required></label>
+      <label>تاریخ انقضا (شمسی)<input id="renewal-jalali-date" type="text" data-jdp data-jdp-target-value-input="#renewal-expires-gregorian" data-jdp-target-value-type="gregorian" placeholder="۱۴۰۵/۰۹/۱۲" autocomplete="off" readonly required dir="ltr"></label>
+      <input id="renewal-expires-gregorian" name="expires_on" type="hidden">
       <label>چند روز قبل یادآوری شود؟<input name="notify_days" type="number" min="1" max="90" value="7" required></label>
       <label>شماره موبایل مدیر برای پیامک<input name="admin_mobile" type="tel" inputmode="tel" pattern="09[0-9]{9}" maxlength="11" placeholder="09xxxxxxxxx" required dir="ltr"></label>
       <p class="form-message" role="alert"></p><div class="actions"><button class="primary" type="submit">ذخیره یادآور</button><button type="reset">مورد جدید</button></div>
@@ -78,8 +86,19 @@ export async function renewalsPage(api, refresh, notice) {
     ${items.map(item => `<tr><td><strong>${e(item.title)}</strong><br><small dir="ltr">${e(item.admin_mobile)}</small></td><td>${e(dateLabel(item.expires_on))}</td><td>${item.days_remaining < 0 ? 'منقضی شده' : item.days_remaining <= item.notify_days ? `${Math.ceil(item.days_remaining)} روز مانده · نزدیک انقضا` : `${Math.ceil(item.days_remaining)} روز مانده`}</td><td><div class="actions"><button type="button" data-renewal-edit="${item.id}">ویرایش</button><button type="button" class="danger" data-renewal-delete="${item.id}">حذف</button></div></td></tr>`).join('')}</tbody></table>${items.length ? '' : '<p class="empty">هنوز یادآوری ثبت نشده است.</p>'}</section>`;
   const after = () => {
     const form = $('#renewal-form');
+    if (window.jalaliDatepicker) {
+      window.jalaliDatepicker.startWatch({
+        selector: '#renewal-jalali-date', targetValueInput: 'attr', targetValueType: 'attr', autoReadOnlyInput: true,
+      });
+    } else {
+      form.querySelector('.form-message').textContent = 'تقویم شمسی بارگذاری نشد؛ صفحه را دوباره باز کنید.';
+    }
     form.addEventListener('submit', async event => {
       event.preventDefault();
+      if (!form.elements.namedItem('expires_on').value) {
+        form.querySelector('.form-message').textContent = 'تاریخ انقضا را از تقویم شمسی انتخاب کنید.';
+        return;
+      }
       try {
         await api.call('renewal_save', {method: 'POST', fields: Object.fromEntries(new FormData(form))});
         form.reset(); notice('یادآور ذخیره شد.'); await refresh('renewals');
@@ -88,6 +107,7 @@ export async function renewalsPage(api, refresh, notice) {
     for (const button of document.querySelectorAll('[data-renewal-edit]')) button.onclick = () => {
       const item = items.find(row => String(row.id) === button.dataset.renewalEdit);
       for (const key of ['id', 'title', 'expires_on', 'notify_days', 'admin_mobile']) form.elements[key].value = item[key];
+      $('#renewal-jalali-date').value = jalaliDateString(item.expires_on);
       form.scrollIntoView({behavior: 'smooth'});
     };
     for (const button of document.querySelectorAll('[data-renewal-delete]')) button.onclick = async () => {
