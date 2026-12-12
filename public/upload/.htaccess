@@ -1,0 +1,20 @@
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header onsuccess unset Access-Control-Allow-Origin
+    Header always unset Access-Control-Allow-Origin
+    Header always set Access-Control-Allow-Origin "https://app.divanansar.ir"
+    Header always set Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+    Header always set Access-Control-Allow-Headers "Range, Content-Type, Accept"
+    Header always set Access-Control-Expose-Headers "Content-Length, Content-Range, Accept-Ranges"
+    Header always merge Vary Origin
+</IfModule>
+
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar|cgi|pl|sh)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Deny from all
+    </IfModule>
+</FilesMatch>
