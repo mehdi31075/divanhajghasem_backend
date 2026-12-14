@@ -11,6 +11,11 @@ class Sms3300OtpSender
 {
     public function send(string $mobile, string $code): void
     {
+        $this->sendText($mobile, "<#> کد ورود دیوان انصار: {$code}\nOABq9xfFQIB");
+    }
+
+    public function sendText(string $mobile, string $message): void
+    {
         $username = config('services.sms3300.username');
         $password = config('services.sms3300.password');
         $line = config('services.sms3300.line');
@@ -24,7 +29,7 @@ class Sms3300OtpSender
                     'username' => $username,
                     'password' => $password,
                     'mobile' => $mobile,
-                    'message' => "<#> کد ورود دیوان انصار: {$code}\nOABq9xfFQIB",
+                    'message' => $message,
                     'line' => $line,
                 ]);
         } catch (ConnectionException $e) {
@@ -34,7 +39,7 @@ class Sms3300OtpSender
         $id = $response->json('data.message_id');
         if (! $response->successful() || ! in_array($response->json('status'), [-1, '-1'], true)
             || ! is_scalar($id) || ! ctype_digit((string) $id) || (int) $id < 1000) {
-            Log::warning('SMS3300 OTP rejected', ['http_status' => $response->status()]);
+            Log::warning('SMS3300 message rejected', ['http_status' => $response->status()]);
             throw new ApiError(502, 'otp_provider_error', 'ارسال پیامک انجام نشد. لطفاً بعداً دوباره تلاش کنید.');
         }
     }

@@ -13,7 +13,7 @@
   <script src="{{ asset('assets/ckeditor/ckeditor5.umd.js') }}" defer></script>
   <script src="{{ asset('assets/ckeditor/fa.umd.js') }}" defer></script>
   <script src="{{ asset('assets/jalalidatepicker/jalalidatepicker.min.js') }}?v=1.0.0" defer></script>
-  <script type="module" src="{{ asset('assets/panel/app.js') }}?v=20261203-jalali-renewals"></script>
+  <script type="module" src="{{ asset('assets/panel/app.js') }}?v=20261213-admin-sms"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>

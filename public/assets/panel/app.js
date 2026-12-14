@@ -1522,13 +1522,37 @@ async function render(route) {
   } else if (view === 'renewals') {
     ({html, after} = await renewalsPage(api, render, notice));
   } else if (view === 'account') {
-    const data = (await api.call('account')).account;
-    html = `<h1>حساب مدیر</h1><form id="account-form" class="card form-card"><p>نام کاربری: ${e(data.Username)}</p><label>ایمیل<input name="email" type="email" maxlength="100" required dir="ltr" value="${e(data.Email)}"></label><details><summary>تغییر رمز ورود</summary><label>رمز فعلی<input name="old_password" type="password" autocomplete="current-password"></label><label>رمز جدید<input name="new_password" type="password" autocomplete="new-password"></label><label>تکرار رمز جدید<input name="confirm_password" type="password" autocomplete="new-password"></label><p class="help">بعد از تغییر رمز، در پنل و اپ دوباره وارد شوید.</p></details><p class="form-message" role="alert"></p><button class="primary" type="submit">ذخیره مشخصات</button></form>`;
+    const [accountRes, settingsRes] = await Promise.all([
+      api.call('account'),
+      api.call('admin_settings').catch(() => ({settings: {notify_new_user_sms: false, notify_new_user_mobile: ''}})),
+    ]);
+    const data = accountRes.account;
+    const sms = settingsRes.settings || {notify_new_user_sms: false, notify_new_user_mobile: ''};
+    html = `<h1>حساب مدیر و تنظیمات</h1><form id="account-form" class="card form-card"><p>نام کاربری: ${e(data.Username)}</p><label>ایمیل<input name="email" type="email" maxlength="100" required dir="ltr" value="${e(data.Email)}"></label><details><summary>تغییر رمز ورود</summary><label>رمز فعلی<input name="old_password" type="password" autocomplete="current-password"></label><label>رمز جدید<input name="new_password" type="password" autocomplete="new-password"></label><label>تکرار رمز جدید<input name="confirm_password" type="password" autocomplete="new-password"></label><p class="help">بعد از تغییر رمز، در پنل و اپ دوباره وارد شوید.</p></details><p class="form-message" role="alert"></p><button class="primary" type="submit">ذخیره مشخصات</button></form>
+      <form id="admin-sms-form" class="card form-card" autocomplete="off"><h2>اعلان پیامکی ثبت‌نام کاربر جدید</h2><p class="help">در صورت فعال بودن، هر زمان کاربر جدیدی در اپ ثبت‌نام کند، نام و شماره موبایل او به شماره مدیر پیامک می‌شود.</p><label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input name="notify_new_user_sms" type="checkbox" value="1" ${sms.notify_new_user_sms ? 'checked' : ''} style="width:auto;margin:0;"><span>ارسال پیامک به مدیر هنگام ثبت‌نام نفر جدید</span></label><label>شماره موبایل مدیر<input name="notify_new_user_mobile" type="tel" inputmode="tel" maxlength="11" placeholder="09xxxxxxxxx" dir="ltr" value="${e(sms.notify_new_user_mobile || '')}"></label><p class="form-message" role="alert"></p><button class="primary" type="submit">ذخیره تنظیمات پیامک</button></form>`;
     after = () => {
       const form = $('#account-form');
       bindForm(form, 'account_update', () => Object.fromEntries(new FormData(form)), async target => !target.new_password && (await api.call('account')).account.Email === target.email, response => {
         if (response?.reauthenticate) { lock('رمز تغییر کرد؛ با رمز جدید وارد شوید.'); return; }
         return render('account');
+      });
+      const smsForm = $('#admin-sms-form');
+      smsForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const message = smsForm.querySelector('.form-message');
+        message.textContent = '';
+        const enabled = smsForm.elements.notify_new_user_sms.checked;
+        const mobile = smsForm.elements.notify_new_user_mobile.value.trim();
+        try {
+          await api.call('admin_settings_save', {
+            method: 'POST',
+            fields: {notify_new_user_sms: enabled ? '1' : '0', notify_new_user_mobile: mobile},
+          });
+          notice('تنظیمات اعلان پیامکی ذخیره شد.');
+          await render('account');
+        } catch (error) {
+          message.textContent = error.message;
+        }
       });
     };
   } else if (view === 'logout') { await logout(); return; }

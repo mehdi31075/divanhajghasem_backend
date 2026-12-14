@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 
 class AdminTools
 {
@@ -128,8 +129,67 @@ class AdminTools
 
             return ['ok' => true];
         }
+        if ($action === 'admin_settings') {
+            $reg = self::registrationSmsSettings();
+
+            return [
+                'ok' => true,
+                'settings' => [
+                    'notify_new_user_sms' => $reg['enabled'],
+                    'notify_new_user_mobile' => $reg['mobile'],
+                ],
+            ];
+        }
+        if ($action === 'admin_settings_save') {
+            $rawEnabled = $input['notify_new_user_sms'] ?? false;
+            $enabled = in_array($rawEnabled, [true, 1, '1', 'true', 'on', 'yes'], true);
+            $rawMobile = is_scalar($input['notify_new_user_mobile'] ?? null)
+                ? trim((string) $input['notify_new_user_mobile'])
+                : '';
+            $mobile = strtr($rawMobile, [
+                '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+                '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+                '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+                '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+            ]);
+            if ($mobile !== '' && ! preg_match('/\A09\d{9}\z/', $mobile)) {
+                throw new ApiError(422, 'invalid_mobile', 'شماره موبایل مدیر را به شکل 09xxxxxxxxx وارد کنید.');
+            }
+            if ($enabled && $mobile === '') {
+                throw new ApiError(422, 'mobile_required', 'برای فعال کردن اعلان پیامکی، شماره موبایل مدیر را وارد کنید.');
+            }
+
+            $now = now();
+            DB::table('divan_admin_settings')->upsert([
+                ['setting_key' => 'notify_new_user_sms', 'setting_value' => $enabled ? '1' : '0', 'updated_at' => $now],
+                ['setting_key' => 'notify_new_user_mobile', 'setting_value' => $mobile, 'updated_at' => $now],
+            ], ['setting_key'], ['setting_value', 'updated_at']);
+
+            return [
+                'ok' => true,
+                'settings' => [
+                    'notify_new_user_sms' => $enabled,
+                    'notify_new_user_mobile' => $mobile,
+                ],
+            ];
+        }
 
         throw new ApiError(404, 'unknown_action', 'درخواست شناخته نشد.');
+    }
+
+    public static function registrationSmsSettings(): array
+    {
+        if (! Schema::hasTable('divan_admin_settings')) {
+            return ['enabled' => false, 'mobile' => ''];
+        }
+        $rows = DB::table('divan_admin_settings')
+            ->whereIn('setting_key', ['notify_new_user_sms', 'notify_new_user_mobile'])
+            ->pluck('setting_value', 'setting_key');
+
+        return [
+            'enabled' => ($rows['notify_new_user_sms'] ?? '0') === '1',
+            'mobile' => (string) ($rows['notify_new_user_mobile'] ?? ''),
+        ];
     }
 
     private function ownedRow(string $table, string $owner, array $input): object

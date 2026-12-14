@@ -23,6 +23,26 @@ class DivanApi
         $this->ttl = max(60, min((int) $ttl, 604800));
     }
 
+    private function notifyAdminOfNewUser(array $user): void
+    {
+        try {
+            $settings = AdminTools::registrationSmsSettings();
+            if (! $settings['enabled'] || ! preg_match('/\A09\d{9}\z/', $settings['mobile'])) {
+                return;
+            }
+            $name = trim((string) ($user['name'] ?? ''));
+            $father = trim((string) ($user['father_name'] ?? ''));
+            $mobile = (string) ($user['mobile'] ?? '');
+            $fullName = $father !== '' ? "{$name} (فرزند {$father})" : $name;
+            $message = "دیوان انصار: کاربر جدید ثبت‌نام کرد.\nنام: {$fullName}\nموبایل: {$mobile}";
+            app(Sms3300OtpSender::class)->sendText($settings['mobile'], $message);
+        } catch (\Throwable $e) {
+            if (function_exists('logger')) {
+                logger()->warning('Admin new-user SMS notification failed', ['error' => $e->getMessage()]);
+            }
+        }
+    }
+
     private function id($value)
     {
         if (! is_scalar($value) || ! preg_match('/^[1-9][0-9]{0,9}$/', (string) $value)) {
@@ -255,6 +275,7 @@ class DivanApi
                 }
                 $user = $this->store->saveSupportUser(trim($name), $otp['mobile'], $now, $fatherName);
                 $userId = $user['id'];
+                $this->notifyAdminOfNewUser($user);
             }
             $this->store->consumeSupportOtp($challenge, $now);
             $token = $this->randomToken();
